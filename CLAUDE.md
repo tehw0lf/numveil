@@ -27,9 +27,6 @@ npx nx lint api
 npm run build                  # Build all projects
 npx nx build numveil       # Frontend only
 npx nx build api               # Backend only
-
-# Mobile (Capacitor/Android)
-npm run sync                   # Sync web assets to Android project
 ```
 
 ### Pre-commit validation
@@ -40,14 +37,14 @@ npm run affected:lint && npm run affected:test && npm run affected:build && npm 
 
 ### Lockfile
 
-Regenerate a lockfile only together with `node_modules` (`rm -rf node_modules package-lock.json && npm install`), never by removing the lockfile alone: that can drop `resolved` and `integrity` from entries. `npm run lint:lockfile` (part of `lint` and `affected:lint`) fails when a registry entry of `package-lock.json` or `apps/numveil/package-lock.json` lacks either field.
+Regenerate a lockfile only together with `node_modules` (`rm -rf node_modules package-lock.json && npm install`), never by removing the lockfile alone: that can drop `resolved` and `integrity` from entries. `npm run lint:lockfile` (part of `lint` and `affected:lint`) fails when a registry entry of `package-lock.json` lacks either field.
 
 ## Architecture
 
 This is an Nx monorepo with three projects:
 
 - **`apps/api`** — NestJS WebSocket server (single file: `app.gateway.ts`)
-- **`apps/numveil`** — Angular 22 frontend (web + Android via Capacitor)
+- **`apps/numveil`** — Angular 22 frontend
 - **`apps/numveil-e2e`** — Playwright E2E tests for the frontend
 
 Shared code lives in **`libs/core`**, a plain TypeScript folder (not an Nx project) mapped to `@numveil/core` in `tsconfig.base.json`.
@@ -90,10 +87,6 @@ Route guards (`RouteGuard`) prevent direct navigation to `/home` or `/result` wi
 - `types/` — `Player`, `GameMode`, `SessionUser`, `UserInfo`
 
 The backend `@WebSocketGateway` decorator takes its port from `API_PORT`, falling back to `environment.api_port`. The frontend does not import the environment: `ConfigService` loads `api_url`/`api_port` at runtime from `/config.json` (`apps/numveil/public/config.json` in development, written by `docker-entrypoint.sh` in the container, which also writes `connect-src` into `security-headers.conf` from `security-headers.conf.template`), and a server URL the user sets is kept in `localStorage`.
-
-### Mobile
-
-The Angular app is wrapped via Capacitor (`apps/numveil/capacitor.config.ts`). The Android project lives in `apps/numveil/android/`. The `npm run sync` script copies the built web assets into the Android project.
 
 ### Docker
 
