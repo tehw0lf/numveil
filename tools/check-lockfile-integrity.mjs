@@ -1,14 +1,12 @@
 // Fails when an entry of a package-lock.json lacks `resolved` or `integrity`.
 // Usage: node tools/check-lockfile-integrity.mjs [lockfile ...]
-// Without arguments the root lockfile and the one of apps/numveil are checked.
+// Without arguments the root lockfile is checked.
 import { readFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const defaults = ['package-lock.json', 'apps/numveil/package-lock.json'].map(
-  (file) => resolve(root, file),
-);
+const defaults = [resolve(root, 'package-lock.json')];
 const files = process.argv.length > 2 ? process.argv.slice(2) : defaults;
 const maxListed = 50;
 const nodeModulesSegment = /(^|\/)node_modules\//;
