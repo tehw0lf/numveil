@@ -1,4 +1,4 @@
-import { test, expect, type WebSocketRoute } from '@playwright/test';
+import { test, expect, type Page, type WebSocketRoute } from '@playwright/test';
 
 // ---- helpers ----
 
@@ -521,4 +521,84 @@ test.describe('Result page – play again', () => {
     await expect(page).toHaveURL(/\/home/);
     expect(round).toBe(1);
   });
+});
+
+test.describe('Legal links', () => {
+  const links = [
+    { name: 'Impressum', href: 'https://legal.tehwolf.de/impressum' },
+    { name: 'Datenschutz', href: 'https://legal.tehwolf.de/datenschutz' },
+  ];
+
+  async function expectLegalLinks(page: Page) {
+    for (const { name, href } of links) {
+      const link = page.getByRole('link', { name });
+      await expect(link).toHaveAttribute('href', href);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      // fails if another element would receive the click
+      await link.click({ trial: true });
+      // not 1: a fractional page height can leave part of a pixel outside
+      await expect(link).toBeInViewport({ ratio: 0.96 });
+    }
+
+    // the footer starts below the last card of the view (within rounding)
+    const card = await page.locator('.card').last().boundingBox();
+    const footer = await page.locator('footer').boundingBox();
+    expect(footer?.y).toBeGreaterThanOrEqual(
+      (card?.y ?? 0) + (card?.height ?? 0) - 0.5,
+    );
+  }
+
+  function hasVerticalScrollbar(page: Page) {
+    return page.evaluate(
+      () =>
+        document.documentElement.scrollHeight >
+        document.documentElement.clientHeight,
+    );
+  }
+
+  for (const viewport of [
+    { width: 360, height: 740 },
+    { width: 1280, height: 800 },
+  ]) {
+    test.describe(`at ${viewport.width}x${viewport.height}`, () => {
+      test.use({ viewport });
+
+      test('are visible on the join view without scrolling', async ({
+        page,
+      }) => {
+        await page.goto('/');
+        await expectLegalLinks(page);
+        expect(await hasVerticalScrollbar(page)).toBe(false);
+      });
+
+      test('are visible on the home view', async ({ page }) => {
+        await joinSession(page);
+        await expect(page.getByText('Players (2)')).toBeVisible();
+        await expectLegalLinks(page);
+      });
+
+      test('are visible on the result view', async ({ page }) => {
+        await page.routeWebSocket(/.*/, (ws: WebSocketRoute) => {
+          ws.onMessage((msg: string) => {
+            const parsed = JSON.parse(msg);
+            if (parsed.event === 'joinSession') {
+              ws.send(buildServerMsg('join', JOIN_STATE));
+              ws.send(buildServerMsg('running', TWO_PLAYER_RUNNING_STATE));
+            }
+            if (parsed.event === 'guess') {
+              ws.send(buildServerMsg('running', RESULT_STATE));
+            }
+          });
+        });
+        await page.goto('/');
+        await page.getByLabel('Your name').fill('Tester');
+        await page.getByRole('button', { name: 'Create new session' }).click();
+        await page.getByLabel('Your number').fill('42');
+        await page.getByRole('button', { name: 'Submit' }).click();
+        await expect(page).toHaveURL(/\/result/);
+        await expectLegalLinks(page);
+      });
+    });
+  }
 });
