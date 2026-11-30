@@ -537,14 +537,15 @@ test.describe('Legal links', () => {
       await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
       // fails if another element would receive the click
       await link.click({ trial: true });
-      await expect(link).toBeInViewport({ ratio: 1 });
+      // not 1: a fractional page height can leave part of a pixel outside
+      await expect(link).toBeInViewport({ ratio: 0.96 });
     }
 
-    // the footer starts below the last card of the view
+    // the footer starts below the last card of the view (within rounding)
     const card = await page.locator('.card').last().boundingBox();
     const footer = await page.locator('footer').boundingBox();
     expect(footer?.y).toBeGreaterThanOrEqual(
-      (card?.y ?? 0) + (card?.height ?? 0),
+      (card?.y ?? 0) + (card?.height ?? 0) - 0.5,
     );
   }
 
