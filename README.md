@@ -14,7 +14,7 @@ One player per session becomes the **number decider** — they submit a secret n
 | Layer     | Technology                    |
 | --------- | ----------------------------- |
 | Frontend  | Angular 22 + Angular Material |
-| Backend   | NestJS 11 + WebSocket (`ws`)  |
+| Backend   | NestJS 12 + WebSocket (`ws`)  |
 | Monorepo  | Nx 24                         |
 | Container | Docker (nginx + node:alpine)  |
 
@@ -22,7 +22,7 @@ One player per session becomes the **number decider** — they submit a secret n
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 24.9+ (NestJS 12 ships as ESM only, and Jest loads it for `nx test api` only on 24.9 or later)
 - npm
 
 ```bash
