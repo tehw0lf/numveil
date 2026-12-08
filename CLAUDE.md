@@ -18,6 +18,7 @@ npx nx test <project> -- --testFile=<path>  # Single test file
 
 # E2E tests
 npx nx e2e numveil-e2e     # Playwright frontend E2E
+npx nx e2e numveil-app-image  # Smoke test of the Dockerfile.app image (needs a Docker daemon)
 
 # Lint
 npx nx lint numveil
@@ -41,11 +42,12 @@ Regenerate a lockfile only together with `node_modules` (`rm -rf node_modules pa
 
 ## Architecture
 
-This is an Nx monorepo with three projects:
+This is an Nx monorepo with four projects:
 
 - **`apps/api`** — NestJS WebSocket server (single file: `app.gateway.ts`)
 - **`apps/numveil`** — Angular 22 frontend
 - **`apps/numveil-e2e`** — Playwright E2E tests for the frontend
+- **`apps/numveil-app-image`** — smoke test of the `Dockerfile.app` image (`smoke-test.sh`, run by its `e2e` target; needs a Docker daemon)
 
 Shared code lives in **`libs/core`**, a plain TypeScript folder (not an Nx project) mapped to `@numveil/core` in `tsconfig.base.json`.
 
@@ -91,3 +93,5 @@ The backend `@WebSocketGateway` decorator takes its port from `API_PORT`, fallin
 ### Docker
 
 `Dockerfile.api` and `Dockerfile.app` at the workspace root. CI builds and publishes both Docker images on pushes to `main`.
+
+The `e2e` target of `numveil-app-image` builds the production frontend and `Dockerfile.app`, starts the container with the default, a custom and an empty `API_PORT`, checks the `connect-src` directive of the `Content-Security-Policy` header and `/config.json`, and checks that invalid `API_URL` and `API_PORT` values make `docker-entrypoint.sh` exit with 1. Its inputs include `Dockerfile.app`, `docker-entrypoint.sh`, `security-headers.conf.template` and `nginx.conf`, so `affected:e2e` runs it when one of them changes.
