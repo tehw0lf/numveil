@@ -136,8 +136,10 @@ check_valid "empty API_PORT" "connect-src 'self' ws://localhost;" "ws://localhos
   -e API_PORT=
 
 check_invalid "API_URL=http://x" -e API_URL=http://x
-check_invalid "API_URL=ws://[::1]" -e "API_URL=ws://[::1]"
-check_invalid "API_URL=ws://host/" -e API_URL=ws://host/
+# The two ws:// values below are inputs the entrypoint must refuse; no
+# connection is ever made to them.
+check_invalid "API_URL=ws://[::1]" -e "API_URL=ws://[::1]" # nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket
+check_invalid "API_URL=ws://host/" -e API_URL=ws://host/ # nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket
 check_invalid "API_PORT=0" -e API_PORT=0
 check_invalid "API_PORT=65536" -e API_PORT=65536
 check_invalid "API_PORT=abc" -e API_PORT=abc
