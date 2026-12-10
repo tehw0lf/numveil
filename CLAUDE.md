@@ -38,16 +38,17 @@ npm run affected:lint && npm run affected:test && npm run affected:build && npm 
 
 ### Lockfile
 
-Regenerate a lockfile only together with `node_modules` (`rm -rf node_modules package-lock.json && npm install`), never by removing the lockfile alone: that can drop `resolved` and `integrity` from entries. `npm run lint:lockfile` (part of `lint` and `affected:lint`) fails when a registry entry of `package-lock.json` lacks either field.
+Regenerate a lockfile only together with `node_modules` (`rm -rf node_modules package-lock.json && npm install`), never by removing the lockfile alone: that can drop `resolved` and `integrity` from entries. `npm run lint:lockfile` (part of `lint` and `affected:lint`) fails when a registry entry of `package-lock.json` lacks either field. `npx nx test tools` runs the regression test of that check.
 
 ## Architecture
 
-This is an Nx monorepo with four projects:
+This is an Nx monorepo with five projects:
 
 - **`apps/api`** — NestJS WebSocket server (single file: `app.gateway.ts`)
 - **`apps/numveil`** — Angular 22 frontend
 - **`apps/numveil-e2e`** — Playwright E2E tests for the frontend
 - **`apps/numveil-app-image`** — smoke test of the `Dockerfile.app` image (`smoke-test.sh`, run by its `e2e` target; needs a Docker daemon)
+- **`tools`** — regression test of `tools/check-lockfile-integrity.mjs` (`check-lockfile-integrity.test.mjs`, Node's `node:test`, run by `npx nx test tools`)
 
 Shared code lives in **`libs/core`**, a plain TypeScript folder (not an Nx project) mapped to `@numveil/core` in `tsconfig.base.json`.
 
