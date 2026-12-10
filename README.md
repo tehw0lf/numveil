@@ -55,6 +55,7 @@ A lockfile written over an existing `node_modules` can come back without `resolv
 npx nx test numveil     # Frontend unit tests
 npx nx test api         # Backend unit tests
 npx nx e2e numveil-e2e  # Playwright E2E tests
+npx nx e2e numveil-app-image  # Smoke test of the Dockerfile.app image (needs a Docker daemon)
 ```
 
 ### Building
