@@ -30,6 +30,8 @@ npx nx build numveil       # Frontend only
 npx nx build api               # Backend only
 ```
 
+API tests run through `npx nx test api` (or `npm run test`): the `test` target in `apps/api/project.json` sets `NODE_OPTIONS=--experimental-vm-modules`, which Jest needs to load the ESM-only NestJS 12. A plain Jest run of `apps/api` needs that variable set by hand. `apps/numveil` must run without it (its tests fail with `ReferenceError: module is not defined` otherwise).
+
 ### Pre-commit validation
 
 ```bash

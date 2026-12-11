@@ -58,6 +58,8 @@ npx nx e2e numveil-e2e  # Playwright E2E tests
 npx nx e2e numveil-app-image  # Smoke test of the Dockerfile.app image (needs a Docker daemon)
 ```
 
+Run the backend tests through Nx (`npx nx test api`, `npm run test` or `npm run affected:test`). NestJS 12 ships as ESM only, and the `test` target in `apps/api/project.json` sets `NODE_OPTIONS=--experimental-vm-modules` for Jest to load it. A Jest run outside that target (`npx jest apps/api`, `npx jest` inside `apps/api`, or an editor runner that starts Jest directly, such as the recommended `firsttris.vscode-jest-runner`) fails with `Must use import to load ES Module` unless you set `NODE_OPTIONS=--experimental-vm-modules` yourself. Do not set it for `apps/numveil`: its tests fail with `ReferenceError: module is not defined` when the flag is set.
+
 ### Building
 
 ```bash
